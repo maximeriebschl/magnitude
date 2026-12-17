@@ -1,5 +1,19 @@
 # @magnitudedev/cli
 
+## 0.3.37
+
+### Patch Changes
+
+- [`8802ae7`](https://github.com/magnitudedev/magnitude/commit/8802ae7a71a955b49f7d20674785a36c921da4e6) Thanks [@thrgreenwald](https://github.com/thrgreenwald)! - Enforce discrete VRAM reserve ceilings (including Windows WDDM VidMm local reserve and Linux CUDA/Vulkan headroom) during committed admission and elastic bank sizing by proactively reclaiming backed elastic bank slots and returning free pool blocks before device memory enters OS paging or OOM ([#413](https://github.com/magnitudedev/magnitude/issues/413)).
+
+- [`d175840`](https://github.com/magnitudedev/magnitude/commit/d1758406312e4db33251fcd7ee1f8bf4804dc54c) Thanks [@thrgreenwald](https://github.com/thrgreenwald)! - Admit CUDA CE DMA H2D VRAM raw staging for partial elastic expert banks and tighten unreachable `bank.ceiling` bounds to physically reachable device memory so streamed MoE models do not silently disable CE DMA or over-reserve unreachable home-slot ceilings ([#413](https://github.com/magnitudedev/magnitude/issues/413)).
+
+- [`fb4559e`](https://github.com/magnitudedev/magnitude/commit/fb4559e1ac764dc231f31204d20858ace4e1431d) Thanks [@thrgreenwald](https://github.com/thrgreenwald)! - Align partial-offload streamed MoE decode speed estimates (`performance_held_slots_at_depth`) with the fit's placed served-context bank slots instead of projecting extra VRAM residency from a shallower comparison depth, while keeping short-context whole-resident depth projection and multi-sequence feasibility checks intact ([#413](https://github.com/magnitudedev/magnitude/issues/413)).
+
+- [`20d0514`](https://github.com/magnitudedev/magnitude/commit/20d05144044702b535f4528afbf113a5d35c6740) Thanks [@thrgreenwald](https://github.com/thrgreenwald)! - Fix two Linux/CUDA streamed-MoE issues affecting tight-memory hosts and swapless containers:
+  - Credit clean `active_file` page cache uniformly across swapless Linux cgroups (v1 and v2) while keeping the swapless `oom_floor` reserve and non-LRU `file_mapped` invariance, recovering multi-GiB of unmapped GGUF/file cache that was previously trapped in `active_file`.
+  - Publish `READY_RING_STAGE_COUNT` directly from `routed_stage_host` (CUDA and Vulkan) instead of re-deriving SM-staged counts on CPU in `DecodeReactor`, fixing a `DECODE_STAGE_SLOTS_MAX (64)` panic on multi-row `direct_tier` speculative verify steps (such as Qwen 3.8 Flash Next) and eliminating a slot-reuse race and `self_gated_experts` telemetry miscount.
+
 ## 0.3.36
 
 ### Patch Changes
