@@ -246,7 +246,7 @@ describe("model mutations accept hf: and local: IDs", () => {
       setModelDrafter: succeed({ drafter: Option.none(), drafterDownloadStarted: false }),
     }, (options) => setModelDrafter(modelId, "none", options))
     expect(models.setModelDrafter).toHaveBeenCalledWith({ modelId, drafter: { _tag: "None" } })
-    expect(text).toBe(`Turned off the drafter for ${modelId}.\n`)
+    expect(text).toBe(`Turned off the drafter for ${modelId}\n`)
     expect(json).toEqual({ modelId, drafterDownloadStarted: false })
   })
 
